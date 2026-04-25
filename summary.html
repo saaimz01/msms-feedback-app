@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MSMS ڈائیلیسس خلاصہ — الگ فائل</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--gd:#1f7a3a;--g:#2e9b4e;--gl:#e8f5ec;--gs:#f4faf6;--ink:#1a1a1a;--soft:#2c2c2c;
+  --line:#d4d4d4;--ls:#ececec;--bg:#f0f2ed;--paper:#fff;--acc:#c9a227;--err:#c0392b;
+  --warn:#f0b619;--warn-bg:#fff8e1;--sh:0 1px 3px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.07)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Noto Nastaliq Urdu',serif;font-size:18px;line-height:2.2}
+.lat{font-family:'Inter',sans-serif;direction:ltr;unicode-bidi:isolate;display:inline-block;line-height:1.4}
+
+/* Toolbar */
+.toolbar{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line);
+  padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.tab-group{display:flex;gap:3px;background:var(--bg);padding:4px;border-radius:8px}
+.tab{font-family:'Noto Nastaliq Urdu',serif;font-size:16px;padding:8px 20px;border:none;
+  background:transparent;color:#666;border-radius:6px;cursor:pointer;transition:all .15s;line-height:1.7}
+.tab.on{background:var(--paper);color:var(--gd);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tab:hover:not(.on){color:var(--g)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font-family:'Inter',sans-serif;font-size:13px;font-weight:500;padding:8px 14px;
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;
+  cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;direction:ltr}
+.btn:hover:not(:disabled){border-color:var(--g);color:var(--gd);background:var(--gs)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pri{background:var(--gd);color:#fff;border-color:var(--gd)}
+.btn.pri:hover:not(:disabled){background:var(--g);color:#fff}
+.btn.dan:hover:not(:disabled){border-color:var(--err);color:var(--err);background:#fdecea}
+.btn.icon{padding:8px 10px;font-size:15px}
+
+/* Setup banner */
+.setup-banner{background:var(--warn-bg);border-bottom:2px solid var(--warn);padding:12px 24px;
+  display:flex;align-items:center;gap:14px;position:sticky;top:55px;z-index:49;flex-wrap:wrap}
+.setup-banner .icon{font-size:24px}
+.setup-banner .txt{flex:1;display:flex;flex-direction:column;gap:1px;line-height:1.5;min-width:200px}
+.setup-banner .txt strong{font-size:16px;color:#7a5a08;line-height:1.7}
+.setup-banner .txt span{font-size:12.5px;color:#8c6e1c;font-family:'Inter',sans-serif;direction:ltr;line-height:1.4}
+
+/* Views */
+.view{display:none}.view.on{display:block}
+
+/* Paper */
+.pw{max-width:880px;margin:30px auto 60px;padding:0 20px}
+.paper{background:var(--paper);box-shadow:var(--sh);border-radius:8px;padding:50px 60px 60px;border-top:4px solid var(--gd)}
+
+/* Header */
+.hdr{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:flex-start;
+  padding-bottom:18px;border-bottom:2px solid var(--gd);margin-bottom:26px}
+.org{text-align:left;direction:ltr;font-family:'Inter',sans-serif}
+.org-en{font-weight:700;font-size:18px;color:var(--gd);line-height:1.2}
+.org-ur{font-family:'Noto Nastaliq Urdu',serif;direction:rtl;font-size:17px;font-weight:600;color:var(--gd);margin-top:4px;line-height:1.6}
+.org-meta{font-size:11.5px;color:#555;margin-top:6px;line-height:1.6}
+.ftitle{text-align:center;font-size:29px;font-weight:700;margin:8px 0 32px;line-height:1.5;position:relative;padding-bottom:14px}
+.ftitle::after{content:"";position:absolute;bottom:0;right:50%;transform:translateX(50%);width:80px;height:2px;background:var(--acc)}
+
+/* Sections */
+.sec{margin-bottom:28px}
+.stitle{font-size:20px;font-weight:700;color:var(--gd);background:var(--gl);padding:8px 18px;
+  border-right:5px solid var(--gd);border-radius:3px;margin-bottom:18px;line-height:1.7}
+.sub{font-size:17px;font-weight:700;margin:20px 0 10px;padding-right:14px;border-right:3px solid var(--acc);line-height:1.7}
+
+/* Legend Box */
+.legend-box{background:var(--gl);border:1px solid #b3dec0;border-radius:8px;padding:14px 20px;
+  margin-bottom:24px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:center;align-items:center}
+.legend-title{font-size:16px;font-weight:700;color:var(--gd);margin-left:10px}
+.legend-item{font-size:16px;color:var(--ink);font-weight:500;display:flex;align-items:center;gap:8px}
+.legend-item .num{font-family:'Inter',sans-serif;background:var(--gd);color:#fff;width:24px;height:24px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:4px;font-size:14px;font-weight:700}
+
+/* Inputs */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px;margin-bottom:8px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:16px;font-weight:600;color:var(--soft);line-height:1.6}
+.fg input[type=text]{font-family:'Noto Nastaliq Urdu',serif;font-size:17px;line-height:2;
+  border:none;border-bottom:1.5px dashed var(--line);background:transparent;padding:6px 4px;outline:none;transition:border-color .2s;direction:rtl}
+.fg input[type=text]:focus{border-bottom-color:var(--g);border-bottom-style:solid}
+.inst{font-size:16px;color:#444;margin-bottom:10px;font-weight:500}
+
+/* Rating Table */
+.rt{width:100%;border-collapse:collapse;margin-top:10px}
+.rt thead th{font-family:'Inter',sans-serif;font-size:16px;font-weight:700;color:var(--gd);padding:10px 4px;text-align:center;border-bottom:2px solid var(--gd);white-space:nowrap;line-height:1.5}
+.rt thead th:first-child{font-family:'Noto Nastaliq Urdu',serif;text-align:right;width:52%}
+.rt tbody td{padding:11px 5px;border-bottom:1px dashed var(--ls);vertical-align:middle;text-align:center;line-height:1.7}
+.rt tbody td.qc{text-align:right;font-size:16px;color:var(--soft);padding-right:8px}
+.rt tbody tr:last-child td{border-bottom:none}
+.rt tbody tr:hover{background:var(--gs)}
+.rc{position:relative}
+.rc input[type=radio]{position:absolute;opacity:0;cursor:pointer;inset:0;margin:0;width:100%;height:100%;z-index:2}
+.rm{display:inline-block;width:18px;height:18px;border:1.5px solid #999;border-radius:50%;background:var(--paper);transition:all .15s;position:relative;vertical-align:middle}
+.rc input:hover+.rm{border-color:var(--g);box-shadow:0 0 0 4px var(--gs)}
+.rc input:checked+.rm{border-color:var(--gd);background:var(--gd);box-shadow:0 0 0 3px var(--gl)}
+.rc input:checked+.rm::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:#fff;border-radius:50%}
+
+/* Yes/No */
+.ynrow{display:flex;align-items:center;gap:28px;margin-top:10px;flex-wrap:wrap}
+.ynrow .q{font-size:17px;color:var(--soft)}
+.ynopts{display:flex;gap:22px}
+.ynopts label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:17px;padding:4px 12px;border-radius:4px;transition:background .15s;position:relative}
+.ynopts label:hover{background:var(--gs)}
+.ynopts input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.yrm{display:inline-block;width:16px;height:16px;border:1.5px solid #999;border-radius:50%;background:var(--paper);transition:all .15s;position:relative}
+.ynopts input:checked~.yrm{border-color:var(--gd);background:var(--gd)}
+.ynopts input:checked~.yrm::after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:6px;height:6px;background:#fff;border-radius:50%}
+
+/* Satisfaction */
+.satrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 22px}
+.satrow label{cursor:pointer;text-align:center;padding:12px 6px;border:1.5px solid var(--line);border-radius:6px;font-size:14px;line-height:1.7;transition:all .15s;background:var(--paper);position:relative;user-select:none}
+.satrow label:hover{border-color:var(--g);background:var(--gs);transform:translateY(-1px)}
+.satrow input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.satrow label.chk{background:var(--gd);border-color:var(--gd);color:#fff;box-shadow:0 4px 12px rgba(31,122,58,.25)}
+.satrow .em{display:block;font-size:19px;margin-bottom:3px;line-height:1;font-family:'Inter',sans-serif;direction:ltr}
+
+/* Custom Dropdown for Complaints */
+.mul-sel { position: relative; width: 100%; font-family: 'Noto Nastaliq Urdu', serif; margin-bottom: 12px; }
+.mul-sel-head { padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 5px; background: var(--paper); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: border-color .2s; }
+.mul-sel-head:active, .mul-sel-head:focus { border-color: var(--g); box-shadow: 0 0 0 3px var(--gs); }
+.mul-sel-head::after { content: '▼'; font-size: 14px; color: var(--soft); margin-right: 10px; }
+.mul-sel-list { position: absolute; top: 100%; right: 0; left: 0; background: var(--paper); border: 1.5px solid var(--line); border-radius: 5px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); max-height: 280px; overflow-y: auto; z-index: 100; display: none; margin-top: 6px; }
+.mul-sel-list.show { display: block; }
+.mul-sel-list label { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 1px dashed var(--ls); cursor: pointer; transition: background 0.15s; font-size: 16.5px; line-height: 1.8; color: var(--ink); }
+.mul-sel-list label:last-child { border-bottom: none; }
+.mul-sel-list label:hover { background: var(--gs); }
+.mul-sel-list input[type="checkbox"] { margin-top: 8px; width: 18px; height: 18px; cursor: pointer; accent-color: var(--gd); flex-shrink: 0; }
+.tlabel{display:block;font-size:17px;color:var(--soft);margin:14px 0 8px;line-height:1.7;font-weight:600;}
+.hnote{font-size:13.5px;color:#777;margin-top:6px;line-height:1.7;font-style:italic;}
+
+/* Analytics */
+.aw{max-width:1100px;margin:28px auto 60px;padding:0 20px;position:relative}
+.ahead{background:var(--paper);border-radius:8px;padding:20px 26px;margin-bottom:22px;
+  box-shadow:var(--sh);border-top:4px solid var(--gd);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.atitle{font-size:22px;font-weight:700;color:var(--gd);line-height:1.6}
+.tfilter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;direction:ltr}
+.tfilter label{font-family:'Noto Nastaliq Urdu',serif;font-size:14px;font-weight:600;color:#555;direction:rtl}
+.tfilter select,.tfilter input[type=date]{font-family:'Inter',sans-serif;font-size:13.5px;
+  padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);
+  color:var(--ink);outline:none;cursor:pointer;transition:border-color .15s}
+.tfilter select{font-family:'Noto Nastaliq Urdu',serif;font-size:15px;direction:rtl;line-height:1.7}
+.tfilter select:focus,.tfilter input[type=date]:focus{border-color:var(--g)}
+.drange{display:flex;gap:8px;align-items:center}
+.drange.hide{display:none}
+.drange span{font-family:'Inter',sans-serif;font-size:12px;color:#666}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.sc{background:var(--paper);border-radius:8px;padding:22px 24px;box-shadow:var(--sh);text-align:center;border-bottom:3px solid var(--gd);direction:ltr}
+.sc .val{font-family:'Inter',sans-serif;font-size:38px;font-weight:700;color:var(--gd);line-height:1;margin-bottom:6px}
+.sc .lbl{font-family:'Noto Nastaliq Urdu',serif;font-size:15px;color:#555;direction:rtl;line-height:1.7}
+.sc .sub{font-family:'Inter',sans-serif;font-size:11px;color:#aaa;margin-top:3px}
+.cgrid{display:grid;grid-template-columns:3fr 2fr;gap:20px;margin-bottom:22px}
+.cc{background:var(--paper);border-radius:8px;padding:22px 24px;box-shadow:var(--sh);direction:ltr}
+.cctitle{font-family:'Noto Nastaliq Urdu',serif;font-size:17px;font-weight:700;color:var(--ink);text-align:right;direction:rtl;margin-bottom:16px;padding-right:12px;border-right:3px solid var(--gd)}
+.cwrap{position:relative;height:280px}
+.tc{background:var(--paper);border-radius:8px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:22px;overflow:hidden}
+.tctitle{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:16px;padding-right:12px;border-right:3px solid var(--gd);line-height:1.7;display:flex;justify-content:space-between;align-items:center}
+.dt{width:100%;border-collapse:collapse;direction:ltr;font-family:'Inter',sans-serif;font-size:13px}
+.dt th{background:var(--gl);color:var(--gd);font-weight:600;padding:10px 10px;text-align:left;border-bottom:2px solid var(--gd);white-space:nowrap}
+.dt td{padding:10px 10px;border-bottom:1px solid var(--ls);vertical-align:middle}
+.dt tr:hover td{background:var(--gs)}
+.dt tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.p5{background:#d4edda;color:#155724}.p4{background:#d1ecf1;color:#0c5460}
+.p3{background:#fff3cd;color:#856404}.p2{background:#fde8e8;color:#721c24}.p1{background:#f5c6cb;color:#491217}
+.nodata{text-align:center;padding:60px 20px;color:#aaa;font-family:'Noto Nastaliq Urdu',serif;font-size:17px;line-height:1.7}
+.nodata span{font-size:40px;display:block;margin-bottom:10px}
+
+/* Loading overlay */
+.loading{position:fixed;inset:0;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
+.loading.hide{display:none}
+.spinner-lg{width:36px;height:36px;border:3px solid var(--gl);border-top-color:var(--gd);border-radius:50%;animation:spin .8s linear infinite}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle}
+.spinner.dark{border-color:var(--gl);border-top-color:var(--gd)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%) translateY(100px);
+  background:var(--ink);color:#fff;padding:12px 22px;border-radius:6px;font-family:'Noto Nastaliq Urdu',serif;font-size:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .3s;z-index:200;direction:rtl;max-width:90vw;text-align:center}
+.toast.on{transform:translateX(50%) translateY(0)}
+.toast.err{background:var(--err)}
+.toast.ok{background:var(--gd)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;backdrop-filter:blur(2px)}
+.modal-bg.hide{display:none}
+.modal{background:var(--paper);border-radius:10px;max-width:540px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto;border-top:4px solid var(--gd)}
+.mhead{padding:18px 24px;border-bottom:1px solid var(--ls);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mhead h2{font-size:19px;color:var(--gd);line-height:1.6;font-weight:700}
+.mclose{border:none;background:transparent;font-size:28px;color:#aaa;cursor:pointer;padding:0;line-height:1;transition:color .15s}
+.mclose:hover{color:var(--err)}
+.mbody{padding:22px 24px}
+.mhelp{font-size:14.5px;color:#666;margin-bottom:12px;line-height:1.9}
+.mhelp a{color:var(--gd);text-decoration:underline;cursor:pointer}
+.mbody input[type=text]{width:100%;font-family:'Inter',sans-serif;font-size:13px;padding:10px 14px;border:1.5px solid var(--line);border-radius:6px;outline:none;direction:ltr;transition:border-color .2s}
+.mbody input[type=text]:focus{border-color:var(--g);box-shadow:0 0 0 3px var(--gs)}
+.test-result{margin-top:12px;padding:10px 14px;border-radius:6px;font-size:14px;display:none;line-height:1.6}
+.test-result.show{display:block}
+.test-result.ok{background:var(--gl);color:var(--gd);border:1px solid #b3dec0}
+.test-result.err{background:#fde8e8;color:var(--err);border:1px solid #f5c6cb}
+.mfoot{padding:14px 24px;border-top:1px solid var(--ls);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.mbody ol{padding-right:22px;line-height:2.4;font-size:15px}
+.mbody ol li{margin-bottom:4px}
+.mbody code{font-family:'Inter',monospace;background:var(--gl);color:var(--gd);padding:2px 8px;border-radius:4px;font-size:13px}
+
+/* ═════════ MOBILE OPTIMIZATIONS ═════════ */
+@media(max-width:780px){
+  body { font-size: 16px; padding-bottom: 80px; }
+  .pw { margin: 0; padding: 0; }
+  .paper { padding: 24px 16px 36px; border-radius: 0; box-shadow: none; border-top: 4px solid var(--gd); }
+  
+  /* Header */
+  .hdr { display: flex; flex-direction: column; align-items: center; text-align: center; border-bottom: 1px solid var(--gd); padding-bottom: 20px; gap: 12px; }
+  .org { text-align: center; }
+  .ftitle { font-size: 22px; margin: 16px 0 24px; }
+  .stitle { font-size: 18px; padding: 6px 14px; }
+  .sub { font-size: 16px; }
+
+  /* Legend */
+  .legend-box { flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border-radius: 6px; }
+  .legend-item { font-size: 15.5px; }
+
+  /* Inputs & Grids */
+  .grid2 { grid-template-columns: 1fr; gap: 16px; }
+  .fg input[type=text] { padding: 10px 8px; font-size: 17px; }
+
+  /* Rating Tables to Flex Row Cards */
+  .rt thead { display: none; } /* Hide headers */
+  .rt, .rt tbody { display: block; width: 100%; }
+  .rt tr { display: flex; flex-wrap: wrap; margin-bottom: 20px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 16px; }
+  .rt td.qc { width: 100%; padding: 0 0 14px 0; margin-bottom: 12px; font-weight: 700; color: var(--gd); border-bottom: 1px dashed var(--line); text-align: right; font-size: 16.5px; line-height: 1.6; }
+  .rt td.rc { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 0; border: none; gap: 10px; position: relative; }
+  
+  /* Inject Numbers from data-val */
+  .rt td.rc::before { content: attr(data-val); font-family: 'Inter', sans-serif; font-size: 15px; color: var(--soft); font-weight: 700; pointer-events: none; z-index: 3; }
+
+  /* Increase Radio Target Sizes */
+  .rm { width: 24px; height: 24px; }
+  .rc input:checked+.rm::after { width: 12px; height: 12px; }
+
+  /* Satisfaction Scale */
+  .satrow { grid-template-columns: 1fr; gap: 10px; margin: 10px 0 26px; }
+  .satrow label { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; font-size: 16.5px; border-radius: 8px; }
+  .satrow .em { font-size: 24px; margin-bottom: 0; }
+
+  /* Yes/No Options */
+  .ynrow { flex-direction: column; align-items: stretch; gap: 12px; }
+  .ynrow .q { text-align: center; font-weight: 600; margin-bottom: 4px; }
+  .ynopts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ynopts label { border: 1.5px solid var(--line); justify-content: center; padding: 14px; flex: 1; }
+  .yrm { width: 20px; height: 20px; }
+  .ynopts input:checked~.yrm::after { width: 8px; height: 8px; }
+
+  /* Floating Action Button for Submit */
+  #submitBtn { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 400px; z-index: 100; padding: 16px; font-size: 17px; box-shadow: 0 4px 16px rgba(31,122,58,0.4); justify-content: center; border-radius: 8px; }
+  
+  /* Adjust Toolbar elements */
+  .toolbar { flex-direction: column; align-items: stretch; padding: 12px 16px; }
+  .tab-group { width: 100%; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+  .tab { text-align: center; }
+  .acts { justify-content: center; flex-wrap: wrap; }
+
+  /* Analytics Grid Fixes */
+  .sgrid { grid-template-columns: 1fr; gap: 12px; }
+  .cgrid { grid-template-columns: 1fr; }
+  .ahead { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
+  .tfilter { width: 100%; justify-content: space-between; }
+  .tfilter select { flex: 1; }
+  .drange { flex-direction: column; align-items: stretch; width: 100%; }
+
+  /* Modal Bottom Sheet Style */
+  .modal-bg { align-items: flex-end; padding: 0; }
+  .modal { border-radius: 16px 16px 0 0; max-height: 85vh; border-top: none; }
+  .toast { transform: translateX(50%) translateY(100px); bottom: 85px; }
+}
+
+@media print{.toolbar,.setup-banner,#av,.modal-bg,.toast,.loading,#submitBtn{display:none!important}#fv{display:block!important}body{background:#fff}.pw{margin:0;padding:0;max-width:100%}.paper{box-shadow:none;padding:20px}.sec{page-break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="acts">
+    <button class="btn" onclick="exportExcel()">⬇ Excel</button>
+    <button class="btn" onclick="window.print()">🖨 پرنٹ</button>
+    <button class="btn" onclick="renderA(true)">🔄 تازہ کریں</button>
+    <button class="btn icon" title="Settings" onclick="openSettings()">⚙</button>
+  </div>
+</div>
+
+
+<div class="setup-banner" id="setupBanner" style="display:none">
+<span class="icon">⚠️</span>
+<div class="txt">
+<strong>سیٹ اپ نامکمل ہے</strong>
+<span>Configure your Google Sheet to start saving responses.</span>
+</div>
+<button class="btn pri" onclick="openSettings()">⚙ کنفیگر کریں</button>
+</div>
+
+<div class="view on" id="av">
+<div class="aw">
+<div class="ahead">
+<div class="atitle">📊 تجزیہ — فیڈبیک خلاصہ</div>
+<div class="tfilter">
+<label>مدت:</label>
+<select id="period" onchange="handlePeriod()">
+<option value="7">آخری 7 دن</option>
+<option selected="" value="30">آخری 30 دن</option>
+<option value="90">آخری 3 ماہ</option>
+<option value="180">آخری 6 ماہ</option>
+<option value="365">رواں سال</option>
+<option value="0">تمام ریکارڈ</option>
+<option value="custom">مخصوص تاریخ</option>
+</select>
+<label>سینٹر:</label>
+<select id="centreFilter" onchange="renderA(true)"><option value="all">تمام سینٹرز</option><option value="فاروق اعظم ڈائیلیسس سینٹر (5 اسٹار چورنگی ناظم آباد)">فاروق اعظم ڈائیلیسس سینٹر (5 اسٹار چورنگی ناظم آباد)</option><option value="سندھ گورنمنٹ قطر ڈائیلیسس سینٹر (اورنگی ٹاؤن)">سندھ گورنمنٹ قطر ڈائیلیسس سینٹر (اورنگی ٹاؤن)</option><option value="سندھ گورنمنٹ نیو کراچی ڈائیلیسس سینٹر (یو پی موڑ)">سندھ گورنمنٹ نیو کراچی ڈائیلیسس سینٹر (یو پی موڑ)</option><option value="سندھ گورنمنٹ لیاقت آباد ڈائیلیسس سینٹر (لیاقت آباد)">سندھ گورنمنٹ لیاقت آباد ڈائیلیسس سینٹر (لیاقت آباد)</option><option value="لانڈھی میڈیکل کمپلیکس ڈائیلیسس سینٹر (لانڈھی نمبر 6)">لانڈھی میڈیکل کمپلیکس ڈائیلیسس سینٹر (لانڈھی نمبر 6)</option><option value="سندھ گورنمنٹ کورنگی ڈائیلیسس سینٹر (کورنگی نمبر 5)">سندھ گورنمنٹ کورنگی ڈائیلیسس سینٹر (کورنگی نمبر 5)</option></select>
+<div class="drange hide" id="dr">
+<span>From:</span><input id="dfrom" type="date"/>
+<span>To:</span><input id="dto" type="date"/>
+<button class="btn" onclick="renderA(true)" style="padding:6px 12px;font-size:12px;width:100%;justify-content:center;margin-top:8px">لگائیں</button>
+</div>
+<button class="btn icon" onclick="renderA(true)" title="Refresh">🔄</button>
+</div>
+</div>
+<div class="sgrid">
+<div class="sc"><div class="val" id="sTotal">—</div><div class="lbl">کل سروے</div><div class="sub">Total Responses</div></div>
+<div class="sc"><div class="val" id="sAvg">—</div><div class="lbl">اوسط اطمینان</div><div class="sub">Avg Overall Rating / 5</div></div>
+<div class="sc"><div class="val" id="sRec">—</div><div class="lbl">تجویز کی شرح</div><div class="sub">Recommendation Rate</div></div>
+</div>
+<div class="cgrid">
+<div class="cc"><div class="cctitle">زمرے کے مطابق اوسط اسکور</div><div class="cwrap"><canvas id="barC"></canvas></div></div>
+<div class="cc"><div class="cctitle">اطمینان کی تقسیم</div><div class="cwrap"><canvas id="dnutC"></canvas></div></div>
+</div>
+<div class="tc">
+<div class="tctitle"><span>حالیہ سروے</span><span id="lastSync" style="font-size:12px;color:#999;font-family:Inter,sans-serif;font-weight:400"></span></div>
+<div class="nodata" id="noD" style="display:none"><span>📋</span>اس مدت میں کوئی سروے نہیں ملا۔</div>
+<div style="overflow-x:auto">
+<table class="dt" id="dt">
+<thead><tr><th>#</th><th>تاریخ</th><th>مریض</th><th>MR No.</th><th>عملہ</th><th>ڈاکٹر</th><th>صفائی</th><th>وقت</th><th>علاج</th><th>مجموعی</th><th>تجویز</th></tr></thead>
+<tbody id="dtb"></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+
+<div class="modal-bg hide" id="settingsModal">
+<div class="modal">
+<div class="mhead">
+<h2>⚙ Google Sheets کنکشن</h2>
+<button class="mclose" onclick="closeSettings()">×</button>
+</div>
+<div class="mbody">
+<p class="mhelp">
+        اپنا <strong>Google Apps Script Web App URL</strong> یہاں چسپاں کریں۔ پہلی بار سیٹ اپ کر رہے ہیں؟ <a onclick="openHelp()">📖 ہدایات دیکھیں</a>
+</p>
+<input id="settingsUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" type="text">
+<div class="test-result" id="testResult"></div>
+</input></div>
+<div class="mfoot">
+<button class="btn" id="testBtn" onclick="testConnection()">🔍 ٹیسٹ کریں</button>
+<button class="btn pri" onclick="saveSettings()">💾 محفوظ کریں</button>
+<button class="btn" onclick="closeSettings()">منسوخ</button>
+</div>
+</div>
+</div>
+
+<div class="modal-bg hide" id="helpModal">
+<div class="modal" style="max-width:620px">
+<div class="mhead">
+<h2>📖 سیٹ اپ ہدایات</h2>
+<button class="mclose" onclick="closeHelp()">×</button>
+</div>
+<div class="mbody">
+<ol>
+<li><span class="lat">sheets.google.com</span> پر جا کر نئی Sheet بنائیں۔</li>
+<li>مینو سے <strong>Extensions → Apps Script</strong> کھولیں۔</li>
+<li>پرانا کوڈ مٹا کر <code>Code.gs</code> فائل کا کوڈ پیسٹ کریں۔</li>
+<li><strong>💾 Save</strong> کلک کریں، پھر <strong>Deploy → New deployment</strong>۔</li>
+<li>Type: <strong>Web app</strong> منتخب کریں۔</li>
+<li><strong>Execute as: Me</strong> اور <strong>Who has access: Anyone</strong> رکھیں۔</li>
+<li><strong>Deploy</strong> کلک کریں اور permission دے دیں۔</li>
+<li>دکھایا گیا <strong>Web app URL</strong> کاپی کریں۔</li>
+<li>یہاں URL پیسٹ کریں اور <strong>محفوظ کریں</strong> دبائیں۔</li>
+</ol>
+<p style="margin-top:16px;font-size:13.5px;color:#777;line-height:1.9;">
+        💡 مکمل تفصیل کے لیے ساتھ موجود <code>SETUP.md</code> فائل دیکھیں۔
+      </p>
+</div>
+<div class="mfoot">
+<button class="btn pri" onclick="closeHelp()">سمجھ گیا</button>
+</div>
+</div>
+</div>
+
+<div class="loading hide" id="loading"><div class="spinner-lg"></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* ═══════ Config & State ═══════ */
+const URL_KEY = 'msms_webapp_url';
+let WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzUgmboEPVdHEVvFX0qxhXphsclQlixiLOjQVUUDXXJpF-YFSoJu8VLSLpDy0Zz2pC49w/exec';
+let cache = null;
+let cacheTime = 0;
+const CACHE_MS = 20000;
+
+let barChart = null, dnutChart = null;
+
+/* ═══════ Helpers ═══════ */
+const $ = id => document.getElementById(id);
+const today = () => { const d=new Date(); return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; };
+const avg = arr => { const n=arr.map(Number).filter(x=>!isNaN(x)&&x>0); return n.length ? n.reduce((a,b)=>a+b,0)/n.length : null; };
+const catAvg = (subs, keys) => avg(subs.flatMap(s => keys.map(k=>s[k]).filter(Boolean)));
+const rL = v => ({5:'بہت اچھا',4:'اچھا',3:'ٹھیک',2:'کمزور',1:'بہت خراب'}[+v]||v||'—');
+const oL = v => ({5:'بہت مطمئن',4:'مطمئن',3:'ٹھیک',2:'غیر مطمئن',1:'بہت غیر مطمئن'}[+v]||v||'—');
+const pC = v => `p${Math.max(1,Math.min(5,Math.round(v)))}`;
+
+const vdateEl = $('vdate');
+if (vdateEl) vdateEl.value = today();
+
+function toast(msg, type='', ms=3000) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast on ' + type;
+  setTimeout(()=>t.classList.remove('on'), ms);
+}
+function showLoading(){ $('loading').classList.remove('hide'); }
+function hideLoading(){ $('loading').classList.add('hide'); }
+
+function checkSetup() {
+  const banner = $('setupBanner');
+  if (banner) banner.style.display = WEBAPP_URL ? 'none' : '';
+}
+
+/* ═══════ Settings Modal ═══════ */
+function openSettings() {
+  $('settingsUrl').value = WEBAPP_URL;
+  $('testResult').className = 'test-result';
+  $('testResult').textContent = '';
+  $('settingsModal').classList.remove('hide');
+}
+function closeSettings(){ $('settingsModal').classList.add('hide'); }
+function openHelp(){ $('helpModal').classList.remove('hide'); }
+function closeHelp(){ $('helpModal').classList.add('hide'); }
+
+async function testConnection() {
+  const url = $('settingsUrl').value.trim();
+  const res = $('testResult');
+  const btn = $('testBtn');
+  if (!url) { res.className='test-result show err'; res.textContent='براہ کرم URL درج کریں۔'; return; }
+  if (!/^https:\/\/script\.google\.com\//.test(url)) {
+    res.className='test-result show err';
+    res.textContent='URL کچھ غلط لگ رہا ہے۔ یہ "https://script.google.com/..." سے شروع ہونا چاہیے۔';
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner dark"></span> ٹیسٹ کر رہا ہے…';
+  res.className='test-result';
+  try {
+    const r = await fetch(`${url}?action=ping&t=${Date.now()}`, { method:'GET', redirect:'follow' });
+    const j = await r.json();
+    if (j.ok) {
+      res.className='test-result show ok';
+      res.innerHTML = `✓ کنکشن کامیاب! <span class="lat" style="font-size:12px;color:#666">(${j.count||0} responses in sheet)</span>`;
+    } else {
+      res.className='test-result show err';
+      res.textContent = '✗ خرابی: ' + (j.error || 'Unknown response');
+    }
+  } catch (e) {
+    res.className='test-result show err';
+    res.textContent = '✗ کنکشن ناکام۔ URL اور deployment settings چیک کریں۔';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔍 ٹیسٹ کریں';
+  }
+}
+
+function saveSettings() {
+  const url = $('settingsUrl').value.trim();
+  if (!url) { toast('براہ کرم پہلے URL درج کریں', 'err'); return; }
+  WEBAPP_URL = url;
+  localStorage.setItem(URL_KEY, url);
+  cache = null;
+  closeSettings();
+  checkSetup();
+  toast('✓ ترتیبات محفوظ ہو گئیں', 'ok');
+}
+
+/* ═══════ Backend Calls ═══════ */
+async function fetchAll(force=false) {
+  if (!WEBAPP_URL) throw new Error('URL not configured');
+  if (!force && cache && Date.now() - cacheTime < CACHE_MS) return cache;
+  const r = await fetch(`${WEBAPP_URL}?action=fetch&t=${Date.now()}`, { method:'GET', redirect:'follow' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Fetch failed');
+  cache = j.data || [];
+  cacheTime = Date.now();
+  return cache;
+}
+
+async function pushSubmission(data) {
+  if (!WEBAPP_URL) throw new Error('URL not configured');
+  const r = await fetch(WEBAPP_URL, {
+    method: 'POST',
+    body: JSON.stringify(data),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    redirect: 'follow',
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Save failed');
+  cache = null;
+  return j;
+}
+
+/* ═══════ Dropdown Logic ═══════ */
+function toggleDropdown(id) {
+  document.getElementById(id).classList.toggle('show');
+}
+
+function updateComplaintsText() {
+  const checked = document.querySelectorAll('input[name="complaint"]:checked');
+  const text = document.getElementById('compText');
+  if(checked.length > 0) {
+    text.innerText = checked.length + " شکایات منتخب کی گئیں";
+  } else {
+    text.innerText = "شکایات منتخب کریں...";
+  }
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+  const dropdown = document.getElementById('complaintsDropdown');
+  const compList = document.getElementById('compList');
+  if (dropdown && compList && !dropdown.contains(event.target)) {
+    compList.classList.remove('show');
+  }
+});
+
+/* ═══════ Form Logic ═══════ */
+function updateSat() {
+  document.querySelectorAll('.satrow label').forEach(l=>l.classList.remove('chk'));
+  const c = document.querySelector('input[name=overall]:checked');
+  if(c) c.closest('label').classList.add('chk');
+}
+
+async function submitForm() {
+  if (!WEBAPP_URL) { toast('پہلے Google Sheet کنفیگر کریں ⚙', 'err'); openSettings(); return; }
+  const fd = new FormData($('ff'));
+  const d = {};
+  
+  // Handle multiple checkboxes properly
+  for (const [k, v] of fd.entries()) {
+    if (d[k] !== undefined) {
+      d[k] = d[k] + ' | ' + v;
+    } else {
+      d[k] = v;
+    }
+  }
+  
+  if (!d.patientName?.trim()) { toast('براہ کرم مریض کا نام درج کریں', 'err'); $('pname').focus(); return; }
+
+  const btn = $('submitBtn');
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> جمع ہو رہا ہے…';
+
+  try {
+    await pushSubmission(d);
+    toast('✓ آپ کی رائے کامیابی سے محفوظ ہو گئی', 'ok');
+    $('ff').reset();
+    const vdateEl = $('vdate');
+if (vdateEl) vdateEl.value = today();
+    updateComplaintsText();
+    document.querySelectorAll('.satrow label').forEach(l=>l.classList.remove('chk'));
+    window.scrollTo({ top:0, behavior:'smooth' });
+  } catch (e) {
+    toast('❌ خرابی: ' + e.message + ' — انٹرنیٹ یا کنفیگریشن چیک کریں', 'err', 4500);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
+}
+
+function resetForm() {
+  if (!confirm('کیا آپ واقعی فارم خالی کرنا چاہتے ہیں؟')) return;
+  $('ff').reset();
+  const vdateEl = $('vdate');
+if (vdateEl) vdateEl.value = today();
+  updateComplaintsText();
+  document.querySelectorAll('.satrow label').forEach(l=>l.classList.remove('chk'));
+  toast('فارم خالی کر دیا گیا');
+}
+
+/* ═══════ Tabs ═══════ */
+function switchTab(t) {
+  const isForm = t === 'form';
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on', isForm ? i===0 : i===1));
+  $('fv').classList.toggle('on', isForm);
+  $('av').classList.toggle('on', !isForm);
+  
+  // Hide Submit Button in Analytics Tab
+  $('submitBtn').style.display = isForm ? '' : 'none';
+
+  if (!isForm) renderA();
+}
+
+/* ═══════ Analytics ═══════ */
+function handlePeriod() {
+  const periodEl = $('period');
+  const drEl = $('dr');
+  if (!periodEl || !drEl) return;
+  const v = periodEl.value;
+  drEl.classList.toggle('hide', v !== 'custom');
+  if (v !== 'custom') renderA();
+}
+
+function filterByPeriod(all) {
+  const v = $('period').value;
+  if (v === '0') return all;
+  if (v === 'custom') {
+    const f = $('dfrom').value, t = $('dto').value;
+    if (!f || !t) return all;
+    const fd = new Date(f), td = new Date(t);
+    td.setHours(23,59,59,999);
+    return all.filter(s => { const d = new Date(s._at); return d>=fd && d<=td; });
+  }
+  const cut = new Date();
+  cut.setDate(cut.getDate() - +v);
+  cut.setHours(0,0,0,0);
+  return all.filter(s => new Date(s._at) >= cut);
+}
+
+function filterByCentre(all) {
+  const c = $('centreFilter').value;
+  if (c === 'all') return all;
+  return all.filter(s => s.centre === c);
+}
+
+async function renderA(force=false) {
+  if (!WEBAPP_URL) {
+    $('sTotal').textContent = '—';
+    $('sAvg').textContent = '—';
+    $('sRec').textContent = '—';
+    $('noD').style.display = '';
+    $('noD').innerHTML = '<span>⚙</span>پہلے Google Sheet کنفیگر کریں۔';
+    $('dt').style.display = 'none';
+    return;
+  }
+
+  showLoading();
+  let subs;
+  try {
+    const all = await fetchAll(force);
+    subs = filterByCentre(filterByPeriod(all));
+    $('lastSync').textContent = `↻ Updated ${new Date().toLocaleTimeString('en-GB')}`;
+  } catch (e) {
+    hideLoading();
+    toast('❌ ڈیٹا حاصل نہ ہو سکا: ' + e.message, 'err', 4000);
+    return;
+  }
+  hideLoading();
+
+  const has = subs.length > 0;
+  $('sTotal').textContent = subs.length;
+  const oa = avg(subs.map(s=>s.overall).filter(Boolean));
+  $('sAvg').textContent = oa ? oa.toFixed(2) : '—';
+  const rc = subs.filter(s=>s.recommend==='yes').length;
+  $('sRec').textContent = subs.length ? Math.round(rc/subs.length*100)+'%' : '—';
+
+  const cats = {
+    'عملہ\n(Staff)':     catAvg(subs,['q_a1','q_a2','q_a3']),
+    'ڈاکٹر\n(Doctor)':   catAvg(subs,['q_b1','q_b2','q_b3']),
+    'صفائی\n(Clean.)':   catAvg(subs,['q_c1']),
+    'وقت\n(Time)':       catAvg(subs,['q_d1','q_d2']),
+    'علاج\n(Treat.)':    catAvg(subs,['q_e1','q_e2']),
+    'مجموعی\n(Overall)': oa,
+  };
+  const cl = Object.keys(cats);
+  const cd = cl.map(k => cats[k] ? +cats[k].toFixed(2) : 0);
+  const gcols = ['#1f7a3a','#2e9b4e','#3aad5f','#50bf73','#6ecf8a','#c9a227'];
+
+  if (barChart) barChart.destroy();
+  barChart = new Chart($('barC').getContext('2d'), {
+    type: 'bar',
+    data: { labels: cl, datasets:[{ label:'Avg', data: cd, backgroundColor: gcols, borderRadius: 6, borderSkipped:false }] },
+    options: { responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.parsed.y.toFixed(2)} / 5`}} },
+      scales:{ y:{min:0, max:5, ticks:{stepSize:1}, grid:{color:'#ececec'}}, x:{grid:{display:false}, ticks:{font:{family:'Inter',size:11}}}}}
+  });
+
+  const sd = [5,4,3,2,1].map(v => subs.filter(s=>+s.overall===v).length);
+  if (dnutChart) dnutChart.destroy();
+  dnutChart = new Chart($('dnutC').getContext('2d'), {
+    type: 'doughnut',
+    data: { labels:['بہت مطمئن','مطمئن','ٹھیک','غیر مطمئن','بہت غیر مطمئن'],
+      datasets:[{ data: sd, backgroundColor:['#1f7a3a','#2e9b4e','#5ec275','#c9a227','#e07b2c'], borderWidth:2, borderColor:'#fff', hoverOffset:8 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'62%',
+      plugins:{ legend:{position:'bottom', labels:{font:{family:'Inter',size:11}, padding:10, boxWidth:12}},
+        tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed}`}}}}
+  });
+
+  const tbody = $('dtb');
+  tbody.innerHTML = '';
+  $('noD').style.display = has ? 'none' : '';
+  if (!has) $('noD').innerHTML = '<span>📋</span>اس مدت میں کوئی سروے نہیں ملا۔';
+  $('dt').style.display = has ? '' : 'none';
+
+  if (has) {
+    [...subs].reverse().slice(0,25).forEach((s,i) => {
+      const a1 = catAvg([s],['q_a1','q_a2','q_a3']);
+      const a2 = catAvg([s],['q_b1','q_b2','q_b3']);
+      const a3 = catAvg([s],['q_c1']);
+      const a4 = catAvg([s],['q_d1','q_d2']);
+      const a5 = catAvg([s],['q_e1','q_e2']);
+      const ov = s.overall ? +s.overall : null;
+      const fmt = v => v ? `<span class="pill ${pC(v)}">${v.toFixed(1)}</span>` : '—';
+      const date = s._at ? new Date(s._at).toLocaleDateString('en-GB') : (s.visitDate || '—');
+      const rec = s.recommend==='yes' ? '<span style="color:#1f7a3a;font-weight:600">✓ ہاں</span>' : s.recommend==='no' ? '<span style="color:#c0392b">✗ نہیں</span>' : '—';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${subs.length-i}</td><td>${date}</td><td>${s.patientName||'—'}</td><td>${s.mrNumber||'—'}</td><td>${fmt(a1)}</td><td>${fmt(a2)}</td><td>${fmt(a3)}</td><td>${fmt(a4)}</td><td>${fmt(a5)}</td><td>${ov?`<span class="pill ${pC(ov)}">${ov}/5</span>`:'—'}</td><td>${rec}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+
+/* ═══════ Excel Export ═══════ */
+async function exportExcel() {
+  if (!WEBAPP_URL) { toast('پہلے Google Sheet کنفیگر کریں ⚙', 'err'); openSettings(); return; }
+  showLoading();
+  let all;
+  try { all = await fetchAll(true); }
+  catch (e) { hideLoading(); toast('❌ ڈیٹا حاصل نہ ہو سکا: ' + e.message, 'err'); return; }
+  hideLoading();
+  if (!all.length) { toast('کوئی ڈیٹا نہیں ملا'); return; }
+
+  const rNA = (s, keys) => { const n = keys.map(k=>+s[k]).filter(x=>x>0); return n.length?(n.reduce((a,b)=>a+b,0)/n.length).toFixed(2):'—'; };
+  const H = ['تاریخ / Date','مریض کا نام','MR نمبر','ملاقات کی تاریخ','رابطہ',
+    'A1: عملہ — اخلاق','A2: عملہ — نرسنگ','A3: عملہ — توجہ',
+    'B1: ڈاکٹر — معائنہ','B2: ڈاکٹر — سمجھانا','B3: ڈاکٹر — سوال',
+    'C1: واش روم صفائی','D1: ڈائیلیسس وقت پر','D2: زیادہ انتظار نہیں',
+    'E1: علاج — توجہ','E2: فوری مدد','مجموعی اطمینان','تجویز کریں گے؟','شکایت',
+    'Avg عملہ','Avg ڈاکٹر','Avg صفائی','Avg وقت','Avg علاج'];
+  const rows = all.map(s => [
+    s._at ? new Date(s._at).toLocaleString('en-GB') : '—',
+    s.patientName||'—', s.mrNumber||'—', s.visitDate||'—', s.contact||'—',
+    rL(s.q_a1), rL(s.q_a2), rL(s.q_a3), rL(s.q_b1), rL(s.q_b2), rL(s.q_b3),
+    rL(s.q_c1), rL(s.q_d1), rL(s.q_d2), rL(s.q_e1), rL(s.q_e2),
+    oL(s.overall), s.recommend==='yes'?'ہاں':s.recommend==='no'?'نہیں':'—',
+    s.complaint||'',
+    rNA(s,['q_a1','q_a2','q_a3']), rNA(s,['q_b1','q_b2','q_b3']),
+    rNA(s,['q_c1']), rNA(s,['q_d1','q_d2']), rNA(s,['q_e1','q_e2'])
+  ]);
+  const ws1 = XLSX.utils.aoa_to_sheet([H, ...rows]);
+  ws1['!cols'] = [{wch:22},{wch:20},{wch:12},{wch:14},{wch:16},{wch:22},{wch:24},{wch:22},{wch:20},{wch:28},{wch:20},{wch:22},{wch:24},{wch:24},{wch:26},{wch:20},{wch:26},{wch:16},{wch:45},{wch:14},{wch:14},{wch:14},{wch:12},{wch:12}];
+
+  const catA2 = keys => { const n = all.flatMap(s=>keys.map(k=>+s[k]).filter(x=>x>0)); return n.length?(n.reduce((a,b)=>a+b,0)/n.length).toFixed(2):'—'; };
+  const allOv = avg(all.map(s=>s.overall).filter(Boolean));
+  const allRec = all.filter(s=>s.recommend==='yes').length;
+  const sumD = [
+    ['MSMS Dialysis Center — Feedback Summary'],
+    ['Generated:', new Date().toLocaleString('en-GB')],
+    ['Total Responses:', all.length],
+    [], ['Category','Avg / 5'],
+    ['الف: عملے کا رویہ', catA2(['q_a1','q_a2','q_a3'])],
+    ['ب: ڈاکٹر کی کارکردگی', catA2(['q_b1','q_b2','q_b3'])],
+    ['ج: صفائی', catA2(['q_c1'])],
+    ['د: وقت کی پابندی', catA2(['q_d1','q_d2'])],
+    ['و: علاج کا معیار', catA2(['q_e1','q_e2'])],
+    ['مجموعی اطمینان', allOv ? allOv.toFixed(2) : '—'],
+    [], ['Recommendation Rate:', `${Math.round(allRec/all.length*100)}%  (${allRec} of ${all.length})`],
+    [], ['5 = بہت اچھا | 4 = اچھا | 3 = ٹھیک | 2 = کمزور | 1 = بہت خراب']
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(sumD);
+  ws2['!cols'] = [{wch:48},{wch:30}];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws1, 'All Responses');
+  XLSX.utils.book_append_sheet(wb, ws2, 'Summary');
+  XLSX.writeFile(wb, `MSMS_Feedback_${new Date().toISOString().split('T')[0]}.xlsx`);
+  toast('✓ Excel ڈاؤنلوڈ ہو گیا', 'ok');
+}
+
+/* Init */
+checkSetup();
+
+</script>
+</body>
+</html>
